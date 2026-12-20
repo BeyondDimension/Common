@@ -154,9 +154,21 @@ namespace System
 
 #if !__NOT_HAVE_MESSAGEPACK__
 
+#if WTTS_NATIVE_AOT
+        static class MessagePackOptionsHolder
+        {
+            internal static readonly MessagePackSerializerOptions Lz4Options =
+                MessagePackSerializerOptions.Standard.WithCompression(MessagePackCompression.Lz4BlockArray);
+        }
+
+#pragma warning disable SA1307 // Accessible fields should begin with upper-case letter
+        public static MessagePackSerializerOptions lz4Options => MessagePackOptionsHolder.Lz4Options;
+#pragma warning restore SA1307 // Accessible fields should begin with upper-case letter
+#else
 #pragma warning disable SA1307 // Accessible fields should begin with upper-case letter
         public static readonly MessagePackSerializerOptions lz4Options = MessagePackSerializerOptions.Standard.WithCompression(MessagePackCompression.Lz4BlockArray);
 #pragma warning restore SA1307 // Accessible fields should begin with upper-case letter
+#endif
 
         /// <summary>
         /// (Serialize)MessagePack 序列化
@@ -212,13 +224,16 @@ namespace System
 #endif
 
 #if WTTS_NATIVE_AOT
-        [ThreadStatic]
-        static System.Buffers.ArrayBufferWriter<byte>? nativeMemoryPackWriter;
+        static class NativeMemoryPackWriterHolder
+        {
+            [ThreadStatic]
+            internal static System.Buffers.ArrayBufferWriter<byte>? Writer;
+        }
 
         static System.Buffers.ArrayBufferWriter<byte> RentNativeMemoryPackWriter()
         {
-            var writer = nativeMemoryPackWriter;
-            nativeMemoryPackWriter = null; // Nested serialization must rent a different writer.
+            var writer = NativeMemoryPackWriterHolder.Writer;
+            NativeMemoryPackWriterHolder.Writer = null; // Nested serialization must rent a different writer.
             return writer ?? new System.Buffers.ArrayBufferWriter<byte>();
         }
 
@@ -227,7 +242,7 @@ namespace System
             if (writer.Capacity > 64 * 1024)
                 return;
             writer.Clear();
-            nativeMemoryPackWriter = writer;
+            NativeMemoryPackWriterHolder.Writer = writer;
         }
 
         static async ValueTask SerializeNativeAsync<T>(Stream stream, T value, CancellationToken cancellationToken)
@@ -608,7 +623,10 @@ namespace System
         }
 
 #if __HAVE_N_JSON__
-        static readonly Lazy<JsonSerializerSettings> mIgnoreJsonPropertyContractResolverWithStringEnumConverterSettings = new(GetIgnoreJsonPropertyContractResolverWithStringEnumConverterSettings);
+        static class IgnoreJsonPropertySettingsHolder
+        {
+            internal static readonly Lazy<JsonSerializerSettings> Settings = new(GetIgnoreJsonPropertyContractResolverWithStringEnumConverterSettings);
+        }
 
         static JsonSerializerSettings GetIgnoreJsonPropertyContractResolverWithStringEnumConverterSettings() => new()
         {
@@ -619,7 +637,7 @@ namespace System
             },
         };
 
-        public static JsonSerializerSettings IgnoreJsonPropertyContractResolverWithStringEnumConverterSettings => mIgnoreJsonPropertyContractResolverWithStringEnumConverterSettings.Value;
+        public static JsonSerializerSettings IgnoreJsonPropertyContractResolverWithStringEnumConverterSettings => IgnoreJsonPropertySettingsHolder.Settings.Value;
 
         /// <summary>
         /// 序列化 JSON 模型，使用原键名
