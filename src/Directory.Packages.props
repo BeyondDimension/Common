@@ -698,7 +698,7 @@
 	</ItemGroup>
 	<!-- 👇 Clipboard（剪贴板） -->
 	<ItemGroup>
-		<PackageVersion Include="TextCopy" Version="6.2.1" />
+		<PackageVersion Include="TextCopy" Version="8.0.0" />
 	</ItemGroup>
 	<!-- 👇 DNS -->
 	<ItemGroup>
