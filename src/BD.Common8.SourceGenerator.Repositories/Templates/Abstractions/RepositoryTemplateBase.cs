@@ -884,35 +884,19 @@ public abstract class RepositoryTemplateBase<TTemplate, TTemplateMetadata> : Tem
             {
                 case RepositoryMethodImplType.Expression:
 
-                    stream.Write(
-"""
-
-    {
-        var query = Entity.AsNoTrackingWithIdentityResolution();
-        var r = await query.Where(x => x.Id == id)
-            .ExecuteUpdateAsync(x => x
-
-"""u8);
                     #region Properties
 
+                    var hasUpdateTime = false;
                     for (int i = 0; i < fields.Length; i++)
                     {
-                        var field = fields[i];
-                        switch (field.FixedProperty)
+                        if (fields[i].FixedProperty == FixedProperty.UpdateTime)
                         {
-                            case FixedProperty.UpdateTime:
-                                stream.Write(
-"""
-                .SetProperty(y => y.UpdateTime, y => DateTimeOffset.Now)
-                .SetProperty(y => y.OperatorUserId, y => operatorUserId)
-
-"""u8);
-                                break;
-                            case FixedProperty.OperatorUserId:
-                                break;
+                            hasUpdateTime = true;
+                            break;
                         }
                     }
                     fields = BackManageModelTemplate.Filter(fields, classType, isOnlyEdit: true);
+                    var editableFields = new List<PropertyMetadata>(fields.Length);
                     for (var i = 0; i < fields.Length; i++)
                     {
                         var field = fields[i];
@@ -925,20 +909,58 @@ public abstract class RepositoryTemplateBase<TTemplate, TTemplateMetadata> : Tem
                             case FixedProperty.OperatorUserId:
                                 continue; // 一些字段不可编辑
                         }
-                        stream.WriteFormat(
+                        editableFields.Add(field);
+                    }
+
+                    if (!hasUpdateTime && editableFields.Count == 0)
+                    {
+                        stream.Write(
+"""
+
+    {
+        var query = Entity.AsNoTrackingWithIdentityResolution();
+        var r = await query.Where(x => x.Id == id)
+            .ExecuteUpdateAsync(x => { });
+
+"""u8);
+                    }
+                    else
+                    {
+                        stream.Write(
+"""
+
+    {
+        var query = Entity.AsNoTrackingWithIdentityResolution();
+        var r = await query.Where(x => x.Id == id)
+            .ExecuteUpdateAsync(x => x
+
+"""u8);
+                        if (hasUpdateTime)
+                        {
+                            stream.Write(
+"""
+                .SetProperty(y => y.UpdateTime, y => DateTimeOffset.Now)
+                .SetProperty(y => y.OperatorUserId, y => operatorUserId)
+
+"""u8);
+                        }
+                        foreach (var field in editableFields)
+                        {
+                            stream.WriteFormat(
 """
                 .SetProperty(y => y.{0}, y => model.{0})
 
 """u8, field.TranslateName);
-                    }
+                        }
 
-                    #endregion
-
-                    stream.Write(
+                        stream.Write(
 """
             );
 
 """u8);
+                    }
+
+                    #endregion
 
                     break;
             }

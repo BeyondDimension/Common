@@ -9,8 +9,8 @@
 		<AssemblyVersion>$(Version)</AssemblyVersion>
 		<CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
 		<Description>仓储层源生成器</Description>
-		<LangVersion>latest</LangVersion>
-		<!-- 👆 preview LangVersion 与 Costura.Fody 疑似有兼容性问题导致编译失败 csc.exe 闪退 -->
+		<LangVersion>13.0</LangVersion>
+		<!-- 👆 netstandard2.0 下 C# 14+ 的 TryEmitOptimizedReadonlySpanCreation 会导致 Roslyn csc.exe 发生 NullReferenceException 闪退 -->
 	</PropertyGroup>
 
 	<ItemGroup>

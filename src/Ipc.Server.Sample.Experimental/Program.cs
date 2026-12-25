@@ -103,18 +103,9 @@ sealed class IpcServerService2(X509Certificate2 serverCertificate) : IpcServerSe
                     Scheme = IpcAppConnectionString.AuthenticationScheme,
                 };
                 options.AddSecurityDefinition(IpcAppConnectionString.AuthenticationScheme, scheme);
-                options.AddSecurityRequirement(new OpenApiSecurityRequirement
+                options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
                 {
-                    {
-                        new OpenApiSecurityScheme
-                        {
-                            Reference = new OpenApiReference {
-                                Type = ReferenceType.SecurityScheme,
-                                Id = IpcAppConnectionString.AuthenticationScheme,
-                            },
-                        },
-                        Array.Empty<string>()
-                    },
+                    [new OpenApiSecuritySchemeReference(IpcAppConnectionString.AuthenticationScheme, document)] = [],
                 });
             });
         }
