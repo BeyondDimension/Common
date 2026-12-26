@@ -68,17 +68,12 @@ public static partial class ServiceCollectionExtensions
 
         #endregion
 
-        #region 5. 配置 AutoMapper
+        #region 5. 配置 Mapster
 
-        HashSet<Assembly> assembliesAutoMapper = new();
-        assembliesAutoMapper.Add(typeof(BMMenuTreeItem).Assembly);
-        assembliesAutoMapper.Add(typeof(BMMenu).Assembly);
-
-        builder.Services.AddAutoMapper((serviceProvider, cfg) =>
+        builder.Services.AddMapster(static cfg =>
         {
-            cfg.AddCollectionMappers();
             cfg.AddProfile<BMMenuProfile>();
-        }, assembliesAutoMapper.ToArray());
+        });
 
         #endregion
 

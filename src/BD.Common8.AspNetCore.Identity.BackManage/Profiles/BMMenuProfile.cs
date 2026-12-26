@@ -1,15 +1,13 @@
 namespace BD.Common8.AspNetCore.Profiles;
 
 /// <summary>
-/// 用于系统菜单的 AutoMapperProfile
+/// 用于系统菜单的 Mapster 映射配置
 /// </summary>
-public sealed class BMMenuProfile : Profile
+public sealed class BMMenuProfile : IRegister
 {
-    /// <summary>
-    /// Initializes a new instance of the <see cref="BMMenuProfile"/> class.
-    /// </summary>
-    public BMMenuProfile()
+    /// <inheritdoc/>
+    public void Register(TypeAdapterConfig config)
     {
-        CreateMap<BMMenu, BMMenuTreeItem>();
+        config.ForType<BMMenu, BMMenuTreeItem>();
     }
 }

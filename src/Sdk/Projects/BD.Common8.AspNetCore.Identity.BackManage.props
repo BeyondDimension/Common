@@ -24,6 +24,6 @@
 			BD.Common8.AspNetCore.Identity;
 		</BeyondDimensionFeatures>
 		<!-- 👇 包引用（属性） -->
-		<UseAutoMapper>true</UseAutoMapper>
+		<UseMapster>true</UseMapster>
 	</PropertyGroup>
 </Project>

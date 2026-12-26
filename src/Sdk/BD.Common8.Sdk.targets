@@ -225,14 +225,13 @@
 		<Import Project="$(MSBuildThisFileDirectory)..\Shared\GlobalUsings.System.Management.props" />
 	</ImportGroup>
 
-	<!-- 👇 是否包引用 AutoMapper -->
-	<ItemGroup Condition="$(UseAutoMapper) == 'true'">
-		<PackageReference Include="AutoMapper" />
-		<PackageReference Include="AutoMapper.Collection" />
+	<!-- 👇 是否包引用 Mapster -->
+	<ItemGroup Condition="$(UseMapster) == 'true'">
+		<PackageReference Include="Mapster" />
+		<PackageReference Include="Mapster.DependencyInjection" />
 	</ItemGroup>
 
 	<ImportGroup>
-		<Import Project="$(MSBuildThisFileDirectory)..\Shared\GlobalUsings.AutoMapper.props" />
-		<Import Project="$(MSBuildThisFileDirectory)..\Shared\GlobalUsings.AutoMapper.Collection.props" />
+		<Import Project="$(MSBuildThisFileDirectory)..\Shared\GlobalUsings.Mapster.props" />
 	</ImportGroup>
 </Project>

@@ -11,7 +11,7 @@ public enum RepositoryMethodImplType : byte
     Expression = 1,
 
     /// <summary>
-    /// 使用 AutoMapper.QueryableExtensions 的 ProjectTo 生成实现
+    /// 使用 Mapster 的 ProjectToType 生成实现
     /// </summary>
     ProjectTo = 2,
 

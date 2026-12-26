@@ -94,7 +94,7 @@ public sealed class GenerateRepositoriesAttribute : Attribute
     public string[]? RepositoryConstructorArguments { get; set; } = Array.Empty<string>();
 
     /// <summary>
-    /// 仓储层构造函数中是否需要生成 AutoMapper.IMapper
+    /// 仓储层构造函数中是否需要生成 MapsterMapper.IMapper
     /// </summary>
     public bool RepositoryConstructorArgumentMapper { get; set; } = true;
 

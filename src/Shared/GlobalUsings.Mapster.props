@@ -1,0 +1,6 @@
+<Project>
+	<ItemGroup Condition="@(PackageReference->AnyHaveMetadataValue('Identity', 'Mapster'))" >
+		<Using Include="Mapster" />
+		<Using Include="MapsterMapper" />
+	</ItemGroup>
+</Project>

@@ -359,7 +359,7 @@ public abstract class RepositoryTemplateBase<TTemplate, TTemplateMetadata> : Tem
 """
 
         var r = await query
-            .ProjectTo<Table{0}Model>(mapper.ConfigurationProvider)
+            .ProjectToType<Table{0}Model>(mapper.Config)
             .PagingAsync(current, pageSize, RequestAborted);
         return r;
 """u8, metadata.ClassName);
@@ -709,7 +709,7 @@ public abstract class RepositoryTemplateBase<TTemplate, TTemplateMetadata> : Tem
                 case RepositoryMethodImplType.ProjectTo:
                     stream.WriteFormat(
 """
-            .ProjectTo<Edit{0}Model>(mapper.ConfigurationProvider)
+            .ProjectToType<Edit{0}Model>(mapper.Config)
 
 """u8, metadata.ClassName);
                     break;
