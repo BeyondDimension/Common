@@ -10,6 +10,49 @@ public static partial class PhoneNumberHelper
     const char HideChar = '*';
 
     /// <summary>
+    /// 手机号中间匿名化（脱敏）处理
+    /// </summary>
+    /// <param name="phoneNumber">原始手机号</param>
+    /// <returns>脱敏后的手机号，例如 138****5678</returns>
+    public static string MaskPhoneNumber(this string? phoneNumber)
+    {
+        if (string.IsNullOrWhiteSpace(phoneNumber))
+            return string.Empty;
+
+        var cleanPhone = phoneNumber.Trim();
+
+        // 1. 兼容中国大陆常见格式：11位纯数字（如 13800138000 -> 138****8000）
+        if (cleanPhone.Length == 11 && cleanPhone.All(char.IsDigit))
+        {
+            return string.Concat(cleanPhone.AsSpan(0, 3), "****", cleanPhone.AsSpan(7, 4));
+        }
+
+        // 2. 兼容带 +86 或 86 前缀的 11 位大陆手机号（如 +8613800138000 -> +86138****8000）
+        if (cleanPhone.StartsWith("+86") && cleanPhone.Length == 14)
+        {
+            return string.Concat(cleanPhone.AsSpan(0, 6), "****", cleanPhone.AsSpan(10, 4));
+        }
+        if (cleanPhone.StartsWith("86") && cleanPhone.Length == 13 && cleanPhone.All(char.IsDigit))
+        {
+            return string.Concat(cleanPhone.AsSpan(0, 5), "****", cleanPhone.AsSpan(9, 4));
+        }
+
+        // 3. 其他国际号码或非标长度兜底处理（安全不越界）
+        if (cleanPhone.Length >= 7)
+        {
+            // 保留前 3 位和后 2 位，中间用 4 个星号替代
+            return string.Concat(cleanPhone.AsSpan(0, 3), "****", cleanPhone.AsSpan(cleanPhone.Length - 2, 2));
+        }
+        if (cleanPhone.Length >= 3)
+        {
+            // 极短号码保留首尾各 1 位
+            return string.Concat(cleanPhone.AsSpan(0, 1), "**", cleanPhone.AsSpan(cleanPhone.Length - 1, 1));
+        }
+
+        return "****";
+    }
+
+    /// <summary>
     /// 手机号码隐藏中间四位数字
     /// <para>实现逻辑：字符串大于等于 7 时，将下标 3~6 替换为隐藏字符</para>
     /// </summary>
@@ -163,11 +206,11 @@ public static partial class PhoneNumberHelper
                 return false;
             }
             else
-            if (!ChineseMainlandPhoneNumberSegment.Summary.Contains(segment))
-            {
-                errMsg = SR.UnsupportedPhoneNumberSegment_.Format(segment);
-                return false;
-            }
+                if (!ChineseMainlandPhoneNumberSegment.Summary.Contains(segment))
+                {
+                    errMsg = SR.UnsupportedPhoneNumberSegment_.Format(segment);
+                    return false;
+                }
 
         errMsg = null;
         return true;

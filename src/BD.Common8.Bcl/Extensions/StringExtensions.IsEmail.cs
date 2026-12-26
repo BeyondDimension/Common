@@ -2,31 +2,40 @@ namespace System;
 
 public static partial class StringExtensions
 {
-    // https://github.com/CommunityToolkit/dotnet/blob/v8.0.0/CommunityToolkit.Common/Extensions/StringExtensions.cs#L58
-
     /// <summary>
-    /// Determines whether a string is a valid email address.
+    /// Determines whether a string is a valid, strict single email address (blocks DisplayName &lt;email&gt; bypasses).
     /// </summary>
     /// <param name="str">The string to test.</param>
-    /// <returns><c>true</c> for a valid email address; otherwise, <c>false</c>.</returns>
-    public static bool IsEmail(this string str)
+    /// <returns><c>true</c> for a valid single email address; otherwise, <c>false</c>.</returns>
+    public static bool IsEmail(this string? str)
+    {
+        if (string.IsNullOrWhiteSpace(str))
+            return false;
+
+        // 1. 严格禁止首尾空格及中间出现尖括号、引号、逗号、分号、空白字符（彻底拦截 Name<email> 构造）
+        if (str.Length > 254 || str.IndexOfAny(['<', '>', '"', '\'', ',', ';', ' ', '\t', '\r', '\n']) >= 0)
+            return false;
+
+        // 2. 结合 .NET 原生 MailAddress 解析核对，确保不存在任何 DisplayName 且地址完全一致
+        if (!System.Net.Mail.MailAddress.TryCreate(str, out var mailAddress)
+            || !string.IsNullOrEmpty(mailAddress.DisplayName)
+            || !string.Equals(mailAddress.Address, str, StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        // 3. 加上 ^ 和 $ 首尾锚点，并支持大小写字母（原正则仅匹配小写 a-z，若传入大写字母需忽略大小写）
 #if NET7_0_OR_GREATER
-        => EmailRegex().IsMatch(str);
-
-    /// <summary>
-    /// Regular expression for matching an email address.
-    /// </summary>
-    /// <remarks>General Email Regex (RFC 5322 Official Standard) from https://emailregex.com.</remarks>
-    /// <returns></returns>
-    [GeneratedRegex("(?:[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*|\"(?:[\\x01-\\x08\\x0b\\x0c\\x0e-\\x1f\\x21\\x23-\\x5b\\x5d-\\x7f]|\\\\[\\x01-\\x09\\x0b\\x0c\\x0e-\\x7f])*\")@(?:(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?|\\[(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?|[a-z0-9-]*[a-z0-9]:(?:[\\x01-\\x08\\x0b\\x0c\\x0e-\\x1f\\x21-\\x5a\\x53-\\x7f]|\\\\[\\x01-\\x09\\x0b\\x0c\\x0e-\\x7f])+)\\])")]
-    private static partial Regex EmailRegex();
+        return StrictEmailRegex().IsMatch(str);
 #else
-        => Regex.IsMatch(str, EmailRegex);
+        return Regex.IsMatch(str, StrictEmailRegexPattern, RegexOptions.IgnoreCase);
+#endif
+    }
 
-    /// <summary>
-    /// Regular expression for matching an email address.
-    /// </summary>
-    /// <remarks>General Email Regex (RFC 5322 Official Standard) from https://emailregex.com.</remarks>
-    internal const string EmailRegex = "(?:[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*|\"(?:[\\x01-\\x08\\x0b\\x0c\\x0e-\\x1f\\x21\\x23-\\x5b\\x5d-\\x7f]|\\\\[\\x01-\\x09\\x0b\\x0c\\x0e-\\x7f])*\")@(?:(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?|\\[(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?|[a-z0-9-]*[a-z0-9]:(?:[\\x01-\\x08\\x0b\\x0c\\x0e-\\x1f\\x21-\\x5a\\x53-\\x7f]|\\\\[\\x01-\\x09\\x0b\\x0c\\x0e-\\x7f])+)\\])";
+#if NET7_0_OR_GREATER
+    [GeneratedRegex(@"^[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$", RegexOptions.IgnoreCase)]
+    private static partial Regex StrictEmailRegex();
+#else
+    internal const string StrictEmailRegexPattern = @"^[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$";
 #endif
 }
