@@ -48,7 +48,6 @@
 		<PackageReference Include="OperatingSystem2" />
 		<PackageReference Include="Polly" />
 		<PackageReference Include="Nito.AsyncEx.Coordination" />
-		<PackageReference Include="System.IO.Pipelines" />
 		<PackageReference Include="Splat.Drawing" />
 	</ItemGroup>
 
@@ -89,7 +88,7 @@
 		</Content>-->
 	</ItemGroup>
 
-	<Import Project="..\TFM_NETX_WITH_ALL.props" />
+	<Import Project="..\TFM_NETX_WITH_WINDOWS.props" />
 	<Import Project="..\GeneratePackage.props" />
 
 </Project>

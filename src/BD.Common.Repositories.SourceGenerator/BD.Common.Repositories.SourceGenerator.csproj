@@ -3,6 +3,10 @@
 
 	<PropertyGroup>
 		<TargetFramework>netstandard2.0</TargetFramework>
+		<!-- netstandard2.0 下 C# 14+ 的 TryEmitOptimizedReadonlySpanCreation 会导致 Roslyn csc.exe 发生 NullReferenceException 闪退 -->
+		<LangVersion>13.0</LangVersion>
+		<IsTrimmable>false</IsTrimmable>
+		<NoWarn>$(NoWarn);RS1035</NoWarn>
 		<PackageTags>BeyondDimension Common CommonRepositories Repositories SourceGenerator</PackageTags>
 		<Description>$(Product)</Description>
 		<EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
