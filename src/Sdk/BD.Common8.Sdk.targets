@@ -3,6 +3,20 @@
 
 	<!-- MSBuild 保留属性和已知属性 https://learn.microsoft.com/zh-cn/visualstudio/msbuild/msbuild-reserved-and-well-known-properties?view=vs-2022 -->
 
+	<!-- 👇 指定 RuntimeIdentifier 还原/发布时过滤不兼容的平台多目标框架，避免 Mono 移动端 TFM 请求不存在的运行时包导致 NU1102 -->
+	<PropertyGroup Condition="'$(IsCrossTargetingBuild)' == 'true' AND '$(TargetFrameworks)' != '' AND '$(TargetFramework)' == '' AND '$(RuntimeIdentifier)' != ''">
+		<_BD_RidLower>$(RuntimeIdentifier.ToLowerInvariant())</_BD_RidLower>
+		<_BD_FilteredTargetFrameworks>$(TargetFrameworks)</_BD_FilteredTargetFrameworks>
+		<_BD_FilteredTargetFrameworks Condition="!$(_BD_RidLower.StartsWith('android'))">$([System.Text.RegularExpressions.Regex]::Replace('$(_BD_FilteredTargetFrameworks)', '(?i)(?:^|;)\s*[^;]*-android[^;]*', ''))</_BD_FilteredTargetFrameworks>
+		<_BD_FilteredTargetFrameworks Condition="!$(_BD_RidLower.StartsWith('ios'))">$([System.Text.RegularExpressions.Regex]::Replace('$(_BD_FilteredTargetFrameworks)', '(?i)(?:^|;)\s*[^;]*-ios[^;]*', ''))</_BD_FilteredTargetFrameworks>
+		<_BD_FilteredTargetFrameworks Condition="!$(_BD_RidLower.StartsWith('maccatalyst'))">$([System.Text.RegularExpressions.Regex]::Replace('$(_BD_FilteredTargetFrameworks)', '(?i)(?:^|;)\s*[^;]*-maccatalyst[^;]*', ''))</_BD_FilteredTargetFrameworks>
+		<_BD_FilteredTargetFrameworks Condition="!$(_BD_RidLower.StartsWith('tvos'))">$([System.Text.RegularExpressions.Regex]::Replace('$(_BD_FilteredTargetFrameworks)', '(?i)(?:^|;)\s*[^;]*-tvos[^;]*', ''))</_BD_FilteredTargetFrameworks>
+		<_BD_FilteredTargetFrameworks Condition="!$(_BD_RidLower.StartsWith('osx'))">$([System.Text.RegularExpressions.Regex]::Replace('$(_BD_FilteredTargetFrameworks)', '(?i)(?:^|;)\s*[^;]*-macos[^;]*', ''))</_BD_FilteredTargetFrameworks>
+		<_BD_FilteredTargetFrameworks Condition="!$(_BD_RidLower.StartsWith('win'))">$([System.Text.RegularExpressions.Regex]::Replace('$(_BD_FilteredTargetFrameworks)', '(?i)(?:^|;)\s*[^;]*-windows[^;]*', ''))</_BD_FilteredTargetFrameworks>
+		<_BD_FilteredTargetFrameworks>$(_BD_FilteredTargetFrameworks.Trim().Trim(';').Trim())</_BD_FilteredTargetFrameworks>
+		<TargetFrameworks Condition="'$(_BD_FilteredTargetFrameworks)' != ''">$(_BD_FilteredTargetFrameworks)</TargetFrameworks>
+	</PropertyGroup>
+
 	<!-- 👇 .NET Framework 3.5 SDK 兼容 -->
 	<Import Condition="$(TargetFramework.StartsWith('net35'))" Project="$(MSBuildThisFileDirectory)net35.props" />
 
@@ -208,8 +222,8 @@
 		<PackageReference Include="MemoryPack.AspNetCoreMvcFormatter" />
 	</ItemGroup>
 
-	<!-- 👇 是否包引用 Microsoft.Extensions.Configuration.UserSecrets -->
-	<ItemGroup Condition="$(UserSecretsId) != ''">
+	<!-- 👇 是否包引用 Microsoft.Extensions.Configuration.UserSecrets（ASP.NET Core 共享框架已内置，避免 .NET 10+ NU1510） -->
+	<ItemGroup Condition="$(UserSecretsId) != '' AND '$(UsingMicrosoftNETSdkWeb)' != 'true' AND !@(FrameworkReference->AnyHaveMetadataValue('Identity', 'Microsoft.AspNetCore.App'))">
 		<PackageReference Include="Microsoft.Extensions.Configuration.UserSecrets" />
 	</ItemGroup>
 
